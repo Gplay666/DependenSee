@@ -14,7 +14,7 @@
 Демо-фронтенд с интерактивным графом зависимостей (в стиле Obsidian Graph View) лежит в `frontend/`. Как запустить, контракт API и список использованных сторонних библиотек — в [frontend/README.md](frontend/README.md).
 
 ## Бэкенд
-Read-only бэкенд на Python + FastAPI: читает локальную базу пакетов через `pyalpm` / `pacman -Qi` на Arch Linux, `/var/lib/dpkg/status` на Debian/Ubuntu или `rpm -qa` на RPM-дистрибутивах. Строит граф, ищет сирот и моделирует удаление. Источники: `?source=pyalpm`, `pacman-cli`, `dpkg`, `rpm` или `demo`. Запуск, API и семантика — в [backend/README.md](backend/README.md).
+Read-only бэкенд на Python + FastAPI: читает локальную базу пакетов через `pyalpm` / `pacman -Qi` на Arch Linux, `/var/lib/dpkg/status` на Debian/Ubuntu или `rpm -qa` на RPM-дистрибутивах. Строит граф, ищет сирот и моделирует удаление. Источники: `?source=pyalpm`, `pacman-cli`, `dpkg`, `rpm` или `demo`. Запуск, API и семантика - в [backend/README.md](backend/README.md).
 
 ```bash
 cd backend
