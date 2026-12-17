@@ -1,0 +1,14 @@
+Package: dependensee
+Version: 0.1.0-1
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.11), python3-fastapi, python3-uvicorn
+Maintainer: DependenSee contributors <radomir355@gmail.com>
+Description: интерактивная карта зависимостей пакетов Linux
+ DependenSee читает локальную базу установленных пакетов (dpkg, rpm
+ или pacman), строит интерактивный граф зависимостей и показывает
+ сирот и последствия удаления пакетов.
+ .
+ Приложение работает только на чтение, не изменяет систему и не
+ требует прав root для запуска.

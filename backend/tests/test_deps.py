@@ -1,6 +1,6 @@
 import pytest
 
-from app.deps import parse_dep, parse_optdep, split_alternatives
+from dependensee.deps import parse_dep, parse_optdep, split_alternatives
 
 
 @pytest.mark.parametrize(

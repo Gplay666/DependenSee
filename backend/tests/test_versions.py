@@ -1,6 +1,6 @@
 import pytest
 
-from app.versions import compare_debian_versions, compare_rpm_versions
+from dependensee.versions import compare_debian_versions, compare_rpm_versions
 
 
 @pytest.mark.parametrize(

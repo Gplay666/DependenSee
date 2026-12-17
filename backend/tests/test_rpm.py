@@ -1,5 +1,5 @@
-from app.backends.rpm_backend import DnfHistoryReader, RpmQueryParser
-from app.versions import compare_rpm_versions
+from dependensee.backends.rpm_backend import DnfHistoryReader, RpmQueryParser
+from dependensee.versions import compare_rpm_versions
 
 METADATA = "\n".join(
     [
@@ -153,7 +153,7 @@ def test_dnf_history_reinstall_keeps_package():
 def test_dnf_history_reads_libdnf_database(monkeypatch, tmp_path):
     import sqlite3
 
-    import app.backends.rpm_backend as module
+    import dependensee.backends.rpm_backend as module
 
     path = tmp_path / "history.sqlite"
     connection = sqlite3.connect(path)
@@ -208,7 +208,7 @@ def test_dnf_history_reads_libdnf_database(monkeypatch, tmp_path):
 
 
 def test_rpm_backend_loads_queries(monkeypatch):
-    import app.backends.rpm_backend as module
+    import dependensee.backends.rpm_backend as module
 
     backend = module.RpmBackend()
     queries = iter([METADATA, RELATIONS, PROVIDES])

@@ -1,4 +1,6 @@
 import os
+import sys
+import sysconfig
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -11,7 +13,27 @@ from .backends import list_sources
 from .backends.base import BackendUnavailable
 from .service import SnapshotService
 
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+
+def frontend_directory() -> Path | None:
+    candidates = []
+    override = os.environ.get("DEPENDENSE_FRONTEND")
+    if override:
+        candidates.append(Path(override).expanduser())
+
+    package_dir = Path(__file__).resolve().parent
+    candidates.append(package_dir / "static")
+    candidates.append(Path(__file__).resolve().parents[2] / "frontend")
+    candidates.append(Path(sys.prefix) / "share" / "dependensee" / "frontend")
+    candidates.append(Path(sys.base_prefix) / "share" / "dependensee" / "frontend")
+    candidates.append(Path(sysconfig.get_path("data")) / "share" / "dependensee" / "frontend")
+
+    for candidate in candidates:
+        if (candidate / "index.html").is_file():
+            return candidate.resolve()
+    return None
+
+
+FRONTEND = frontend_directory()
 
 
 def cors_origins() -> list[str]:
@@ -122,7 +144,7 @@ def create_app(service: SnapshotService | None = None, mount_frontend: bool = Tr
         except BackendUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    if mount_frontend and FRONTEND.is_dir():
+    if mount_frontend and FRONTEND is not None and FRONTEND.is_dir():
         app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
     else:
 
@@ -143,7 +165,7 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(
-        "app.main:app",
+        "dependensee.main:app",
         host=os.environ.get("DEPENDENSE_HOST", "127.0.0.1"),
         port=int(os.environ.get("DEPENDENSE_PORT", "8000")),
         reload=False,

@@ -1,5 +1,5 @@
-from app.models import Package
-from app.resolver import Resolver
+from dependensee.models import Package
+from dependensee.resolver import Resolver
 
 
 def make_resolver(packages):

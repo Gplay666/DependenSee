@@ -1,4 +1,4 @@
-from app.backends.pacman_cli import PacmanInfoParser
+from dependensee.backends.pacman_cli import PacmanInfoParser
 
 SAMPLE = """Name            : bash
 Version         : 5.3.20-3

@@ -1,11 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.backends.demo import DemoBackend
-from app.graph import DependencyGraph
-from app.main import create_app
-from app.models import Inventory, Package
-from app.service import SnapshotService
+from dependensee.backends.demo import DemoBackend
+from dependensee.graph import DependencyGraph
+from dependensee.main import create_app
+from dependensee.models import Inventory, Package
+from dependensee.service import SnapshotService
 
 
 @pytest.fixture

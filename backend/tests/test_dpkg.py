@@ -1,5 +1,5 @@
-from app.backends.dpkg_backend import DpkgStatusParser
-from app.versions import compare_debian_versions
+from dependensee.backends.dpkg_backend import DpkgStatusParser
+from dependensee.versions import compare_debian_versions
 
 STATUS = """Package: base-files
 Status: install ok installed
@@ -136,7 +136,7 @@ def test_status_parser_treats_missing_auto_data_as_manual():
 
 
 def test_dpkg_backend_loads_status(monkeypatch, tmp_path):
-    import app.backends.dpkg_backend as module
+    import dependensee.backends.dpkg_backend as module
 
     status = tmp_path / "status"
     status.write_text(STATUS, encoding="utf-8")
@@ -163,7 +163,7 @@ def test_dpkg_backend_loads_status(monkeypatch, tmp_path):
 
 
 def test_dpkg_backend_without_extended_states(monkeypatch, tmp_path):
-    import app.backends.dpkg_backend as module
+    import dependensee.backends.dpkg_backend as module
 
     status = tmp_path / "status"
     status.write_text(STATUS, encoding="utf-8")

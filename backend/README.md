@@ -17,17 +17,34 @@ Read-only бэкенд на Python + FastAPI. Читает локальную б
 
 ## Запуск
 
+Системные пакеты для pacman, dpkg и rpm собираются из `packaging/`; после установки команда `DependenSee` доступна в `/usr/bin` без активации виртуального окружения:
+
+```bash
+DependenSee
+DependenSee -p 9000
+```
+
+Подробности установки и сборки — в [packaging/README.md](../packaging/README.md).
+
+Из исходников (из корня проекта):
+
+```bash
+python3 -m venv --system-site-packages backend/.venv
+source backend/.venv/bin/activate
+pip install -e .
+DependenSee
+```
+
+Для разработки бэкенда можно запускать Uvicorn напрямую из `backend/`:
+
 ```bash
 cd backend
-python3 -m venv --system-site-packages .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
+.venv/bin/uvicorn dependensee.main:app --reload
 ```
 
 Открыть:
 
-- <http://127.0.0.1:8000/> - фронтенд из `frontend/`;
+- <http://127.0.0.1:8000/> - фронтенд (из `frontend/` или `/usr/share/dependensee/frontend`);
 - <http://127.0.0.1:8000/api/docs> - Swagger UI;
 - <http://127.0.0.1:8000/api/health> - статус бэкенда.
 
@@ -76,7 +93,7 @@ cd backend
 .venv/bin/python -m pytest -q
 ```
 
-Сейчас 82 теста: разбор зависимостей, три алгоритма сравнения версий, `Provides`, альтернативы, построение графа, сироты, симуляция удаления, парсеры `pacman -Qi`, `dpkg` и `rpm`, история DNF и API.
+Сейчас 99 тестов: разбор зависимостей, три алгоритма сравнения версий, `Provides`, альтернативы, построение графа, сироты, симуляция удаления, парсеры `pacman -Qi`, `dpkg` и `rpm`, история DNF, API, командная строка `DependenSee` и поиск фронтенда после системной установки.
 
 ## API
 

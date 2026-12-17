@@ -1,0 +1,21 @@
+pkgname=dependensee
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Интерактивная карта зависимостей пакетов Linux"
+arch=('any')
+url="https://github.com/Gplay666/DependenSee"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-fastapi' 'uvicorn')
+optdepends=('pyalpm: чтение локальной базы pacman напрямую')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('c0ce5c618495abfbede2827de1137178a5c8ac2b21a8875de3a2fbdaf5c001db')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m build --wheel --no-isolation --outdir "$srcdir/wheel" .
+}
+
+package() {
+  python -m installer --no-compile-bytecode --destdir="$pkgdir" "$srcdir"/wheel/*.whl
+}
