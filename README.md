@@ -9,3 +9,22 @@
 Есть почти полный аналог, но даже у него нашёл пару фич, которые я планировал реализации, но которых не видел в нём.
 Все данные лежат в research_data/
 (Вирусов в проекте нет, честно, можно открывать в Trust mode в VScode)
+
+## Фронтенд
+Демо-фронтенд с интерактивным графом зависимостей (в стиле Obsidian Graph View) лежит в `frontend/`. Как запустить, контракт API и список использованных сторонних библиотек — в [frontend/README.md](frontend/README.md).
+
+## Бэкенд
+Read-only бэкенд на Python + FastAPI: читает локальную базу пакетов через `pyalpm` / `pacman -Qi` на Arch Linux, `/var/lib/dpkg/status` на Debian/Ubuntu или `rpm -qa` на RPM-дистрибутивах. Строит граф, ищет сирот и моделирует удаление. Источники: `?source=pyalpm`, `pacman-cli`, `dpkg`, `rpm` или `demo`. Запуск, API и семантика — в [backend/README.md](backend/README.md).
+
+```bash
+cd backend
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload
+```
+
+После запуска `http://127.0.0.1:8000/` отдаёт фронтенд, `http://127.0.0.1:8000/api/docs` — документацию API.
+
+## License
+GPL-3.0-or-later [LICENSE](LICENSE).
