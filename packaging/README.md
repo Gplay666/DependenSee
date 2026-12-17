@@ -2,9 +2,9 @@
 
 Готовые пакеты собираются в `dist/`:
 
-- `dependensee-0.1.0-1-any.pkg.tar.zst` — Arch Linux / CachyOS (pacman);
-- `dependensee_0.1.0-1_all.deb` — Debian / Ubuntu (dpkg / apt);
-- `dependensee-0.1.0-1.fc44.noarch.rpm` — Fedora и другие RPM-дистрибутивы.
+- `dependensee-0.1.0-1-any.pkg.tar.zst` - Arch Linux / CachyOS (pacman);
+- `dependensee_0.1.0-1_all.deb` - Debian / Ubuntu (dpkg / apt);
+- `dependensee-0.1.0-1.fc44.noarch.rpm` - Fedora и другие RPM-дистрибутивы.
 
 Все три пакета устанавливают:
 
@@ -37,8 +37,8 @@ python3 packaging/build_packages.py rpm
 ```
 
 Для `arch` нужны `makepkg` и пакеты `python-build`, `python-installer`, `python-setuptools`, `python-wheel`.
-Для `deb` используется `dpkg-deb`, а при его отсутствии — Docker-образ `debian:trixie-slim`.
-Для `rpm` используется `rpmbuild`, а при его отсутствии — Docker-образ `dependensee-rpm-builder`, который собирается из `packaging/rpm/Dockerfile`.
+Для `deb` используется `dpkg-deb`, а при его отсутствии - Docker-образ `debian:trixie-slim`.
+Для `rpm` используется `rpmbuild`, а при его отсутствии - Docker-образ `dependensee-rpm-builder`, который собирается из `packaging/rpm/Dockerfile`.
 
 ## Установка
 

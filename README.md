@@ -12,7 +12,7 @@
 
 ## Установка пакета
 
-Готовые системные пакеты лежат в `dist/` и ставят `DependenSee` в `/usr/bin`
+Готовые системные пакеты лежат в [релизах проекта](https://github.com/Gplay666/DependenSee/releases) и ставят `DependenSee` в `/usr/bin`
 вместе с фронтендом и зависимостями из репозитория дистрибутива:
 
 ```bash
@@ -25,11 +25,13 @@ sudo dnf install ./dist/dependensee-0.1.0-1.fc44.noarch.rpm
 # Arch Linux / CachyOS
 sudo pacman -U ./dist/dependensee-0.1.0-1-any.pkg.tar.zst
 ```
-
-После установки не нужно активировать виртуальное окружение:
+После установки:
 
 ```bash
 DependenSee
+```
+или на конкретном порту:
+```bash
 DependenSee --port 9000
 ```
 
@@ -67,7 +69,7 @@ DependenSee -p 9000
 `--host 127.0.0.1` ограничит доступ локальной машиной. Переменные окружения `DEPENDENSE_HOST` и `DEPENDENSE_PORT` тоже поддерживаются.
 
 ## Фронтенд
-Демо-фронтенд с интерактивным графом зависимостей (в стиле Obsidian Graph View) лежит в `frontend/`. Как запустить, контракт API и список использованных сторонних библиотек — в [frontend/README.md](frontend/README.md).
+Демо-фронтенд (Навайбкоженный мусор) с интерактивным графом зависимостей (в стиле Obsidian Graph View) лежит в `frontend/`. Как запустить, контракт API и список использованных сторонних библиотек — в [frontend/README.md](frontend/README.md).
 
 ## Бэкенд
 Read-only бэкенд на Python + FastAPI: читает локальную базу пакетов через `pyalpm` / `pacman -Qi` на Arch Linux, `/var/lib/dpkg/status` на Debian/Ubuntu или `rpm -qa` на RPM-дистрибутивах. Строит граф, ищет сирот и моделирует удаление. Источники: `?source=pyalpm`, `pacman-cli`, `dpkg`, `rpm` или `demo`. API и семантика - в [backend/README.md](backend/README.md).
