@@ -48,7 +48,7 @@ pip install -e .
 DependenSee
 ```
 
-На Arch Linux флаг `--system-site-packages` нужен для системного `pyalpm`; на Debian/Ubuntu и RPM-системах можно обойтись без него.
+На Arch Linux флаг `--system-site-packages` нужен для системного `pyalpm`; на Debian-based и RPM-системах можно обойтись без него.
 
 По умолчанию сервер слушает все интерфейсы на порту 8000 и печатает адреса, по которым доступен граф:
 
