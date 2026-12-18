@@ -41,47 +41,92 @@
 
   const LARGE_GRAPH_NODES = 800;
   const LARGE_GRAPH_PIXEL_RATIO = 1;
-  const LABEL_FONT = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+  const LABEL_FONT = '"Roboto", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
   const LABEL_SIZE = 11;
   const LABEL_HEIGHT = 14;
   const MAX_LABELS = 90;
   const MAX_FORCED_LABELS = 50;
-  const EDGE_COLOR = 'rgba(124, 137, 171, 0.26)';
-  const EDGE_OUTGOING_COLOR = 'rgba(56, 189, 248, 0.95)';
-  const EDGE_INCOMING_COLOR = 'rgba(244, 114, 182, 0.95)';
-  const EDGE_DIM_COLOR = 'rgba(100, 112, 140, 0.07)';
   const TAU = Math.PI * 2;
+
+  // Цвета ролей Material 3 читаются из CSS-переменных темы (light/dark)
+  // и синхронизируются с WebGL-рендером Sigma при переключении темы.
+  const palette = {
+    edge: 'rgba(121, 116, 126, 0.38)',
+    edgeOutgoing: '#6750a4',
+    edgeIncoming: '#7d5260',
+    edgeDim: 'rgba(121, 116, 126, 0.08)',
+    label: '#1d1b20',
+    labelMuted: '#49454f',
+    labelStrong: '#6750a4',
+    labelHalo: 'rgba(254, 247, 255, 0.92)',
+    ringSelected: '#1d1b20',
+    ringHover: '#6750a4'
+  };
+
+  const TYPE_GLOW_VARS = {
+    manual: '--type-manual-glow',
+    dependency: '--type-dependency-glow',
+    orphan: '--type-orphan-glow',
+    system: '--type-system-glow'
+  };
 
   const TYPE_META = {
     manual: {
       label: 'Установлен вручную',
       filterLabel: 'Вручную',
-      color: '#7dd3fc',
-      light: '#d9f3ff',
-      glow: 'rgba(125, 211, 252, 0.20)'
+      color: '#6750a4',
+      light: '#eaddff',
+      glow: 'rgba(103, 80, 164, 0.18)'
     },
     dependency: {
       label: 'Зависимость',
       filterLabel: 'Зависимости',
-      color: '#a78bfa',
-      light: '#e5dcff',
-      glow: 'rgba(167, 139, 250, 0.18)'
+      color: '#006b47',
+      light: '#004f34',
+      glow: 'rgba(0, 107, 71, 0.16)'
     },
     orphan: {
       label: 'Кандидат в сироты',
       filterLabel: 'Сироты',
-      color: '#fb923c',
-      light: '#ffe1c9',
-      glow: 'rgba(251, 146, 60, 0.20)'
+      color: '#9c4600',
+      light: '#763400',
+      glow: 'rgba(156, 70, 0, 0.16)'
     },
     system: {
       label: 'Системный пакет',
       filterLabel: 'Системные',
-      color: '#34d399',
-      light: '#c7f6e6',
-      glow: 'rgba(52, 211, 153, 0.18)'
+      color: '#0061a4',
+      light: '#00458c',
+      glow: 'rgba(0, 97, 164, 0.16)'
     }
   };
+
+  function cssVar(styles, name, fallback) {
+    const value = styles.getPropertyValue(name);
+    return value && value.trim() ? value.trim() : fallback;
+  }
+
+  function refreshPalette() {
+    const styles = getComputedStyle(document.documentElement);
+
+    for (const type of CONFIG.typeOrder) {
+      const meta = TYPE_META[type];
+      meta.color = cssVar(styles, `--type-${type}`, meta.color);
+      meta.light = cssVar(styles, `--type-${type}-boost`, meta.light);
+      meta.glow = cssVar(styles, TYPE_GLOW_VARS[type], meta.glow);
+    }
+
+    palette.edge = cssVar(styles, '--graph-edge', palette.edge);
+    palette.edgeOutgoing = cssVar(styles, '--graph-edge-outgoing', palette.edgeOutgoing);
+    palette.edgeIncoming = cssVar(styles, '--graph-edge-incoming', palette.edgeIncoming);
+    palette.edgeDim = cssVar(styles, '--graph-edge-dim', palette.edgeDim);
+    palette.label = cssVar(styles, '--graph-label', palette.label);
+    palette.labelMuted = cssVar(styles, '--graph-label-muted', palette.labelMuted);
+    palette.labelStrong = cssVar(styles, '--graph-label-strong', palette.labelStrong);
+    palette.labelHalo = cssVar(styles, '--graph-label-halo', palette.labelHalo);
+    palette.ringSelected = cssVar(styles, '--graph-ring-selected', palette.ringSelected);
+    palette.ringHover = cssVar(styles, '--graph-ring-hover', palette.ringHover);
+  }
 
   const DEFAULT_PHYSICS = { ...CONFIG.physics };
 
@@ -155,7 +200,13 @@
     infoDepsTitle: $('info-deps-title'),
     infoDepsList: $('info-deps-list'),
     infoReverseTitle: $('info-reverse-title'),
-    infoReverseList: $('info-reverse-list')
+    infoReverseList: $('info-reverse-list'),
+    themeToggle: $('theme-toggle'),
+    themeColor: $('theme-color'),
+    sidePanel: $('side-panel'),
+    panelToggle: $('panel-toggle'),
+    panelClose: $('panel-close'),
+    scrim: $('scrim')
   };
 
   const labelCtx = dom.labels.getContext('2d');
@@ -392,6 +443,7 @@
         selectedSize: size + 4,
         color: meta.color,
         boostColor: meta.light,
+        selectedColor: meta.light,
         label: node.label,
         visibility: state.hiddenTypes.has(node.type) ? 'hidden' : 'visible'
       });
@@ -401,7 +453,10 @@
       g.addEdgeWithKey(link._key, link._sourceId, link._targetId, {
         size: 1,
         boostSize: 1.8,
-        color: EDGE_COLOR
+        color: palette.edge,
+        dimColor: palette.edgeDim,
+        outgoingColor: palette.edgeOutgoing,
+        incomingColor: palette.edgeIncoming
       });
     }
 
@@ -464,7 +519,7 @@
             whenState: 'isSelected',
             then: {
               size: { attribute: 'selectedSize' },
-              color: '#ffffff'
+              color: { attribute: 'selectedColor' }
             }
           }
         ],
@@ -475,19 +530,19 @@
             opacity: 1,
             head: 'arrow'
           },
-          { whenState: 'isDimmed', then: { color: EDGE_DIM_COLOR, opacity: 0.5 } },
+          { whenState: 'isDimmed', then: { color: { attribute: 'dimColor' }, opacity: 0.5 } },
           {
             whenState: 'isOutgoing',
             then: {
               size: { attribute: 'boostSize' },
-              color: EDGE_OUTGOING_COLOR
+              color: { attribute: 'outgoingColor' }
             }
           },
           {
             whenState: 'isIncoming',
             then: {
               size: { attribute: 'boostSize' },
-              color: EDGE_INCOMING_COLOR
+              color: { attribute: 'incomingColor' }
             }
           }
         ]
@@ -1335,15 +1390,15 @@
       if (item.isSelected) {
         ctx.beginPath();
         ctx.arc(point.x, point.y, screenRadius + 4, 0, TAU);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = palette.ringSelected;
+        ctx.lineWidth = 2;
         ctx.stroke();
       } else {
         ctx.beginPath();
         ctx.arc(point.x, point.y, screenRadius + 3, 0, TAU);
         ctx.fillStyle = TYPE_META[node.type].glow;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.strokeStyle = palette.ringHover;
         ctx.lineWidth = 1.1;
         ctx.stroke();
       }
@@ -1391,9 +1446,12 @@
       ctx.textBaseline = 'top';
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(6, 8, 13, 0.86)';
+      ctx.strokeStyle = palette.labelHalo;
       ctx.strokeText(node.label, Math.round(point.x), y);
-      ctx.fillStyle = (isForced || isHovered || isSelected || isSearchMatch) ? '#ffffff' : '#dbe3f0';
+      const highlighted = isHovered || isSelected || isSearchMatch;
+      ctx.fillStyle = highlighted
+        ? palette.labelStrong
+        : (isForced ? palette.label : palette.labelMuted);
       ctx.fillText(node.label, Math.round(point.x), y);
     }
 
@@ -1434,6 +1492,14 @@
     updateFilterButtons();
   }
 
+  function updateRangeFill(input) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
+    const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    input.style.setProperty('--range-progress', `${clamp(percent, 0, 100)}%`);
+  }
+
   function updatePhysicsInputs() {
     dom.repulsion.value = String(state.physics.repulsion);
     dom.attraction.value = String(state.physics.attraction);
@@ -1442,6 +1508,10 @@
     dom.repulsionValue.textContent = String(state.physics.repulsion);
     dom.attractionValue.textContent = `${state.physics.attraction}%`;
     dom.gravityValue.textContent = Number(state.physics.gravity).toFixed(2);
+
+    for (const input of [dom.repulsion, dom.attraction, dom.gravity]) {
+      updateRangeFill(input);
+    }
   }
 
   function readPhysicsInputs() {
@@ -1449,6 +1519,96 @@
     state.physics.attraction = Number(dom.attraction.value);
     state.physics.gravity = Number(dom.gravity.value);
     updatePhysicsInputs();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Тема и боковая панель (Material 3)
+  // ---------------------------------------------------------------------------
+
+  const mobilePanelQuery = window.matchMedia('(max-width: 980px)');
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyThemeToGraph() {
+    refreshPalette();
+    if (!graph) return;
+
+    graph.updateEachNodeAttributes((id, attrs) => {
+      const meta = TYPE_META[attrs.nodeType] || TYPE_META.dependency;
+      return {
+        ...attrs,
+        color: meta.color,
+        boostColor: meta.light,
+        selectedColor: meta.light
+      };
+    }, { attributes: ['color', 'boostColor', 'selectedColor'] });
+
+    graph.updateEachEdgeAttributes((edge, attrs) => ({
+      ...attrs,
+      color: palette.edge,
+      dimColor: palette.edgeDim,
+      outgoingColor: palette.edgeOutgoing,
+      incomingColor: palette.edgeIncoming
+    }), { attributes: ['color', 'dimColor', 'outgoingColor', 'incomingColor'] });
+
+    if (sigma) {
+      sigma.refresh();
+      scheduleLabels();
+    }
+  }
+
+  function updateThemeToggleUI() {
+    if (!dom.themeToggle) return;
+    const isDark = currentTheme() === 'dark';
+    const label = isDark ? 'Светлая тема' : 'Тёмная тема';
+    dom.themeToggle.setAttribute('aria-label', label);
+    dom.themeToggle.title = label;
+    dom.themeToggle.setAttribute('aria-pressed', String(isDark));
+  }
+
+  function setTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('dependensee-theme', next);
+    } catch (error) {
+      // Хранилище недоступно — тема просто не запомнится.
+    }
+    if (dom.themeColor) {
+      dom.themeColor.setAttribute('content', next === 'dark' ? '#141218' : '#FEF7FF');
+    }
+    updateThemeToggleUI();
+    applyThemeToGraph();
+  }
+
+  function isPanelOpen() {
+    return Boolean(dom.sidePanel) && !dom.sidePanel.classList.contains('is-collapsed');
+  }
+
+  function syncScrim() {
+    if (!dom.scrim) return;
+    const visible = isPanelOpen() && mobilePanelQuery.matches;
+    dom.scrim.classList.toggle('is-visible', visible);
+    dom.scrim.setAttribute('aria-hidden', String(!visible));
+  }
+
+  function setPanelOpen(open) {
+    if (!dom.sidePanel) return;
+    const isOpen = Boolean(open);
+    dom.sidePanel.classList.toggle('is-collapsed', !isOpen);
+
+    if (dom.panelToggle) {
+      dom.panelToggle.setAttribute('aria-expanded', String(isOpen));
+      dom.panelToggle.setAttribute('aria-pressed', String(isOpen));
+      dom.panelToggle.classList.toggle('is-active', isOpen);
+      const label = isOpen ? 'Скрыть настройки графа' : 'Открыть настройки графа';
+      dom.panelToggle.setAttribute('aria-label', label);
+      dom.panelToggle.title = label;
+    }
+
+    syncScrim();
   }
 
   // ---------------------------------------------------------------------------
@@ -1510,8 +1670,41 @@
     dom.zoomOut.addEventListener('click', () => zoomBy(1 / 1.35));
     dom.zoomFit.addEventListener('click', () => fitGraph(550));
 
+    if (dom.themeToggle) {
+      dom.themeToggle.addEventListener('click', () => {
+        setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+      });
+    }
+    updateThemeToggleUI();
+
+    if (dom.sidePanel) {
+      setPanelOpen(!mobilePanelQuery.matches);
+
+      if (dom.panelToggle) {
+        dom.panelToggle.addEventListener('click', () => setPanelOpen(!isPanelOpen()));
+      }
+      if (dom.panelClose) {
+        dom.panelClose.addEventListener('click', () => setPanelOpen(false));
+      }
+      if (dom.scrim) {
+        dom.scrim.addEventListener('click', () => setPanelOpen(false));
+      }
+
+      const handleViewportChange = (event) => setPanelOpen(!event.matches);
+      if (typeof mobilePanelQuery.addEventListener === 'function') {
+        mobilePanelQuery.addEventListener('change', handleViewportChange);
+      } else if (typeof mobilePanelQuery.addListener === 'function') {
+        mobilePanelQuery.addListener(handleViewportChange);
+      }
+    }
+
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && document.activeElement !== dom.searchInput && state.selectedNode) {
+      if (event.key !== 'Escape') return;
+      if (mobilePanelQuery.matches && isPanelOpen()) {
+        setPanelOpen(false);
+        return;
+      }
+      if (document.activeElement !== dom.searchInput && state.selectedNode) {
         selectNode(null);
       }
     });
@@ -1547,6 +1740,7 @@
       state.fallbackReason = loaded.fallbackReason;
       state.physics = { ...DEFAULT_PHYSICS };
       state.isLargeGraph = state.nodes.length > LARGE_GRAPH_NODES;
+      refreshPalette();
 
       assignInitialPositions();
       limitPixelRatio();
@@ -1564,7 +1758,11 @@
       startLayout(false);
     } catch (error) {
       console.error('[DependenSee] Ошибка инициализации графа:', error);
-      dom.loading.textContent = `Не удалось загрузить граф: ${error && error.message ? error.message : 'неизвестная ошибка'}`;
+      const message = `Не удалось загрузить граф: ${error && error.message ? error.message : 'неизвестная ошибка'}`;
+      dom.loading.classList.remove('is-hidden');
+      dom.loading.classList.add('is-error');
+      if (dom.loadingText) dom.loadingText.textContent = message;
+      else dom.loading.textContent = message;
     }
   }
 
